@@ -1,353 +1,413 @@
 
-# Trajectory Tracking and Obstacle Avoidance
+# UR5 Robot – Obstacle Avoidance Controller
 
-## 6-DOF UR5 Robotic Manipulator
+## Project Description
 
-**Student:** Priscila Garnica Chavira  
-**Course:** Modern Robotics  
-**University:** University of Texas at El Paso  
-**Semester:** Fall 2026
+The purpose of this project is to develop an obstacle avoidance controller for a UR5 robotic manipulator with six degrees of freedom (6-DOF).
 
-## Project Objective
+The main objective is to move the end-effector from an initial position A to a desired position B while avoiding a spherical obstacle.
 
-The main objective of this project is to move the end-effector of a robotic manipulator from point A to point B while avoiding an obstacle.
+For this project, I developed two controllers:
 
-For this project, I compare two different controllers using the same robot, initial configuration, desired trajectory and obstacle position.
+- A basic controller that follows the desired trajectory without considering the obstacle.
+- A designed controller that follows the desired trajectory while considering obstacle avoidance.
 
-The basic controller only takes into consideration the desired trajectory of the end-effector, while the designed controller also takes into consideration the distance between the links of the robot and the obstacle.
+The calculations were developed using linear algebra equations and numerical methods in Python without using a specialized robotics toolbox.
 
-The project is based on linear algebra equations and different concepts that we covered throughout the semester. I use Python and NumPy for the mathematical calculations and Matplotlib for the visualization of the robot.
+## Project Objectives
 
-The simulation runs on Ubuntu using WSL2 without using ROS or specialized robotics libraries.
+- Model the kinematics of a 6-DOF robotic manipulator.
+- Calculate the forward kinematics and Jacobian matrix.
+- Develop a basic trajectory tracking controller.
+- Use the redundancy of the robot for obstacle avoidance.
+- Compare the performance of both controllers.
+- Visualize the movement of the robot.
 
-## Robot Manipulator
+## Mathematical Background
 
-For this project, I decided to use the UR5 manipulator as a reference since it has six revolute joints.
+### Forward Kinematics
 
-Since I am only interested in controlling the position of the end-effector in x, y and z, the robot has three extra degrees of freedom when the position Jacobian has full row rank.
-
-$$
-6-3=3
-$$
-
-The reason why redundancy is important is because it allows the robot to change its configuration without necessarily changing the position of the end-effector.
-
-This is what makes it possible to avoid the obstacle while continuing to follow the desired trajectory.
-
-For the simulation, I use a simplified geometry based on the dimensions of the UR5 instead of using the actual CAD model.
-
-[UR5 Reference Model](https://github.com/parhamkebria/UR5)
-
-[UR5 Dimensions](https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/)
-
-## Forward Kinematics
-
-To calculate the position and orientation of the end-effector, I use the Product of Exponentials equation.
+Forward kinematics is used to calculate the position and orientation of the end-effector based on the joint angles of the robot.
 
 $$
-T(q)=e^{[S_1]q_1}e^{[S_2]q_2}\cdots e^{[S_6]q_6}M
+T_{06}(q)=T_{01}T_{12}T_{23}T_{34}T_{45}T_{56}
+$$
+
+Each transformation matrix represents the position and orientation of one coordinate frame with respect to the previous frame.
+
+By multiplying these matrices, I can determine the position of the end-effector and the configuration of the robot.
+
+### Jacobian Matrix
+
+The Jacobian matrix relates the joint velocities to the Cartesian velocity of the end-effector.
+
+$$
+\dot{x}=J(q)\dot{q}
 $$
 
 Where:
 
-- M represents the home configuration.
-- S represents the screw axis of each joint.
-- q represents the joint angles.
+- $J(q)$ is the Jacobian matrix.
+- $\dot{q}$ represents the joint velocities.
+- $\dot{x}$ represents the Cartesian velocity.
 
-To obtain the linear part of each screw axis, I use the following equation:
+Since the UR5 has six joints and the position task only requires three Cartesian coordinates, the remaining degrees of freedom can be used for a secondary task such as obstacle avoidance.
 
-$$
-v=-\omega\times r
-$$
+### Position Error
 
-With this information, I can calculate the configuration of the robot for different joint angles.
-
-## Basic Controller
-
-For the basic controller, I use the Jacobian to relate the velocities of the joints to the velocity of the end-effector.
+The position error is calculated as the difference between the desired and actual position of the end-effector.
 
 $$
-\dot{p}=J(q)\dot{q}
+e=x_d-x
 $$
 
-Since the position Jacobian is a 3 by 6 matrix, I cannot obtain its regular inverse. For that reason, I use the pseudoinverse, assuming that the Jacobian has full row rank.
+This error is used to correct the movement of the robot as it follows the desired trajectory.
+
+### Basic Controller
+
+The basic controller uses the pseudoinverse of the Jacobian to calculate the joint velocities.
 
 $$
-J^{+}=J^{T}(JJ^{T})^{-1}
+\dot{q}=J^{+}(q)v
 $$
 
-I also include a proportional gain to correct the difference between the desired and actual position of the end-effector.
+The desired Cartesian velocity is calculated using:
 
 $$
-v_c=\dot{p}_d+K_p(p_d-p)
-$$
-
-With this information, I can calculate the joint velocities.
-
-$$
-\dot{q}=J^{+}v_c
-$$
-
-The problem with this controller is that it does not take into consideration the position of the obstacle.
-
-Even if the end-effector is following the desired trajectory correctly, one of the other links of the robot can still collide with the obstacle.
-
-## Designed Controller
-
-For the designed controller, I use the same equation as the basic controller, but I add another term using the null space of the Jacobian.
-
-$$
-\dot{q}=J^{+}v_c+(I-J^{+}J)b
-$$
-
-The first part of the equation is responsible for following the desired trajectory, while the second part allows the robot to change its configuration to avoid the obstacle.
-
-To understand why this works, we can multiply the null-space projection matrix by the Jacobian.
-
-$$
-J(I-J^{+}J)=J-JJ^{+}J=0
-$$
-
-This means that the second part of the equation does not directly affect the instantaneous velocity of the end-effector.
-
-Because of this, I can take advantage of the extra degrees of freedom of the robot to perform both tasks.
-
-### Obstacle Avoidance
-
-To determine how close the robot is to the obstacle, I calculate the distance between the closest point of each link and the center of the sphere.
-
-$$
-d_i=\|p_i-c\|-r_o-r_l
+v=\dot{x}_d+K_pe
 $$
 
 Where:
 
-- p_i represents the closest point on the link.
-- c represents the center of the sphere.
-- r_o represents the radius of the obstacle.
-- r_l represents the simplified radius of the robot link.
+- $J^{+}$ is the pseudoinverse of the Jacobian.
+- $K_p$ is the proportional gain.
+- $e$ is the position error.
+- $\dot{x}_d$ is the desired Cartesian velocity.
 
-I subtract both radii from the distance to obtain the clearance.
+This controller focuses on following the desired trajectory without considering the obstacle. Because of this, the robot may collide with the obstacle even if the end-effector is following the desired trajectory.
 
-- A positive clearance means there is no collision.
-- A negative clearance means there is a collision.
-- A clearance equal to zero means there is contact.
+### Designed Obstacle Avoidance Controller
 
-When one of the links gets close enough to the obstacle, I calculate a unit vector pointing away from the sphere.
+The designed controller includes a secondary task that allows the robot to modify its configuration while following the desired trajectory.
 
 $$
-n_i=\frac{p_i-c}{\|p_i-c\|}
+\dot{q}=J^{+}(q)v+\left(I-J^{+}(q)J(q)\right)\dot{q}_0
 $$
 
-The avoidance vector is calculated using:
+Where:
 
-$$
-b=\sum_{d_i \lt d_s} K_a(d_s-d_i)J_i^{T}n_i
-$$
+- $I$ is the identity matrix.
+- $\dot{q}_0$ represents the secondary obstacle avoidance task.
+- $I-J^{+}J$ is the null-space projection matrix.
 
-The avoidance gain determines the strength of the avoidance term, while the influence distance determines when the robot starts reacting to the obstacle.
+The null-space projection allows the robot to use its redundant degrees of freedom for obstacle avoidance while minimizing interference with the main position task.
 
-The Jacobian of each point is used to relate the avoidance direction to the joint velocities.
+For this project, the secondary task focuses on increasing the distance between the robot links and the spherical obstacle.
 
-I then project this vector into the null space of the position Jacobian.
+### Joint Position Update
 
-## Simulation Parameters
-
-To make a fair comparison between both controllers, I use the same initial configuration, desired trajectory and obstacle position.
-
-| Parameter | Value |
-|---|---|
-| Degrees of freedom | 6 |
-| Simulation time | 5 seconds |
-| Time step | 0.02 seconds |
-| Tracking gain (Kp) | 8 |
-| Avoidance gain (Ka) | 75 |
-| Influence distance | 0.10 m |
-| Obstacle radius | 0.045 m |
-| Link radius | 0.025 m |
-| Obstacle position | (-0.50, 0.11, 0.28) m |
-
-The initial joint configuration in degrees is:
-
-$$
-q_0=[0,-60,90,-60,45,0]^{T}
-$$
-
-The starting position of the end-effector is approximately:
-
-$$
-A=(-0.649922,-0.167345,0.208223)
-$$
-
-The final desired position of the end-effector is approximately:
-
-$$
-B=(-0.569922,0.192655,0.228223)
-$$
-
-All Cartesian coordinates are in meters.
-
-The desired trajectory is a straight line between points A and B.
-
-At every time step, I update the joint angles using the calculated joint velocities.
+After calculating the joint velocities, the joint positions are updated using numerical integration.
 
 $$
 q_{k+1}=q_k+\dot{q}_k\Delta t
 $$
 
-## Results
+Where:
 
-The following results correspond to the original simulation parameters.
+- $q_k$ is the current joint configuration.
+- $\dot{q}_k$ is the calculated joint velocity.
+- $\Delta t$ is the simulation time step.
 
-| Parameter | Basic Controller | Designed Controller |
-|---|---:|---:|
-| Minimum clearance | -60.105 mm | 10.934 mm |
-| Maximum tracking error | 0.014 mm | 0.075 mm |
-| Final tracking error | 0.011 mm | 0.015 mm |
-| Collision samples | 202 | 0 |
+This calculation is repeated throughout the simulation to update the configuration of the robot.
 
-Something interesting about the results is that the basic controller has a smaller tracking error compared to the designed controller.
+## Project Files
 
-However, this does not necessarily mean that it is a better controller for this project since it collides with the obstacle.
+| File | Description |
+| --- | --- |
+| `main.py` | Defines the simulation, desired trajectory, obstacle, and comparison between controllers. |
+| `robot.py` | Contains the robot geometry, forward kinematics, and Jacobian calculations. |
+| `controller.py` | Contains the basic and designed controllers. |
+| `visualization.py` | Generates the robot visualization and simulation videos. |
+| `requirements.txt` | Contains the required Python libraries. |
+| `comparison.png` | Comparison between both controllers. |
+| `designed_views.png` | Different views of the designed controller. |
+| `videos/` | Contains the simulation videos. |
+| `index.html` | Project homepage. |
+| `README.md` | Project documentation and execution instructions. |
 
-With the designed controller, there is a small increase in the tracking error, but the robot is able to maintain a positive clearance at all the sampled configurations.
+The Python files contain comments explaining the equations, calculations, and purpose of the different sections of the code.
 
-## Simulation Videos
+## Installation and How to Run the Project
 
-### Comparison Between Both Controllers
+The following instructions explain how to download and run the project on a computer that does not have Python or the required libraries installed.
 
-![Controller Comparison](./comparison.png)
+This project was developed using Python on Ubuntu through Windows Subsystem for Linux (WSL). However, WSL is not required to run the project.
 
-In this simulation, we can see how both robots start with the same configuration and follow practically the same desired trajectory.
+The project does not require MATLAB, ROS, ROS2, or a specialized robotics toolbox.
 
-The main difference is that the basic controller collides with the sphere, while the designed controller changes its configuration to move its links away from the obstacle.
+### Step 1: Install Python
 
-The end-effector continues moving from point A to point B without significantly changing its desired trajectory.
+For Windows or macOS, download Python from:
 
-[Watch Comparison Video](./videos/comparison.mp4)
+https://www.python.org/downloads/
 
-### Different Viewing Angles
+Python 3.12 is recommended.
 
-![Different Viewing Angles](./designed_views.png)
+If using Windows, select the "Add Python to PATH" option during installation if available.
 
-I also include different views of the simulation to make it easier to understand how the robot moves with respect to the obstacle.
-
-These views also help visualize the desired and actual trajectories of the end-effector.
-
-[Watch Different Viewing Angles](./videos/designed_views.mp4)
-
-## Testing Different Conditions
-
-Another way to test the performance of the designed controller is by changing some of the simulation parameters.
-
-### Avoidance Gain
-
-The avoidance gain can be changed directly in main.py.
-
-```python
-KA = 75.0
-```
-
-When the avoidance gain is equal to zero, the second term of the designed controller becomes zero. Because of this, both controllers should behave the same way.
-
-Increasing the avoidance gain does not necessarily mean that the controller will perform better.
-
-It is important to take into consideration both the tracking error and the minimum clearance when selecting the avoidance gain.
-
-### Obstacle Position
-
-The position of the obstacle can also be changed directly in main.py.
-
-```python
-obstacle_center = np.array([-0.50, 0.11, 0.28])
-```
-
-By changing the x, y and z coordinates of the sphere, I can test the behavior of both controllers under different conditions.
-
-There is no need to change the controller equations since the distance and avoidance direction are calculated based on the position of the sphere.
-
-However, this does not mean that the controller will be able to avoid the obstacle in every possible position.
-
-## Code Explanation
-
-### robot.py
-
-This is where I define the dimensions of the robot, the home configuration, screw axes, transformation matrices, forward kinematics and Jacobian matrices.
-
-These calculations are based on different linear algebra equations that we covered in class.
-
-[View robot.py](./robot.py)
-
-### controller.py
-
-This file contains the equations for both the basic and designed controllers.
-
-It also contains the calculations needed to determine the distance between the links of the robot and the obstacle, as well as the avoidance direction.
-
-[View controller.py](./controller.py)
-
-### main.py
-
-This is where I define the initial configuration of the robot, points A and B, the position of the obstacle and the simulation parameters.
-
-This file also executes both controllers and compares the results.
-
-The different parameters can be modified to test the behavior of the robot under different conditions.
-
-[View main.py](./main.py)
-
-### visualization.py
-
-This file uses the joint configurations obtained from the simulation to visualize the motion of the robot in three dimensions.
-
-It also generates the videos used to compare both controllers.
-
-Matplotlib is only used for visualization, while the mathematical calculations are done using NumPy.
-
-[View visualization.py](./visualization.py)
-
-## How to Run the Simulation
-
-The project runs on Ubuntu using Python 3, NumPy, Matplotlib and FFmpeg.
-
-From the project folder, execute the following command to obtain the simulation results:
+After installing Python, open Command Prompt on Windows and type:
 
 ```bash
-python3 main.py --no-show
+python --version
 ```
 
-To display the graphs:
+For macOS, open Terminal and type:
+
+```bash
+python3 --version
+```
+
+If using Ubuntu, open the terminal and run:
+
+```bash
+sudo apt update
+sudo apt install python3 python3-pip python3-venv
+```
+
+Verify the installation:
+
+```bash
+python3 --version
+```
+
+### Step 2: Download the Project
+
+Open this GitHub repository:
+
+https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-
+
+1. Click on the green "Code" button.
+2. Select "Download ZIP".
+3. Extract the downloaded ZIP file.
+4. Open the extracted project folder.
+
+Git is not required when downloading the project as a ZIP file.
+
+### Step 3: Open the Terminal
+
+Open a terminal inside the extracted project folder.
+
+For Windows, open the project folder in File Explorer, type `cmd` in the address bar, and press Enter.
+
+For Ubuntu or macOS, open the terminal and use the `cd` command to navigate to the extracted project folder.
+
+Make sure the terminal is located inside the folder containing the Python files and `requirements.txt`.
+
+### Step 4: Create a Virtual Environment (Recommended)
+
+A virtual environment was not used during the development of this project. However, creating one is recommended for new users to avoid conflicts with other Python libraries and provide a clean installation.
+
+For Windows:
+
+```bash
+python -m venv venv
+```
+
+For Ubuntu or macOS:
+
+```bash
+python3 -m venv venv
+```
+
+Activate the virtual environment.
+
+For Windows Command Prompt:
+
+```bash
+venv\Scripts\activate.bat
+```
+
+For Ubuntu or macOS:
+
+```bash
+source venv/bin/activate
+```
+
+Once activated, `(venv)` should appear at the beginning of the terminal.
+
+### Step 5: Install the Required Libraries
+
+Install the required Python libraries using:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+The main libraries used in this project are:
+
+- NumPy: Used for matrix operations, linear algebra, and numerical calculations.
+- Matplotlib: Used for plotting, visualization, and animation.
+
+If running the project without a virtual environment, use `python3` instead of `python` on Ubuntu or macOS.
+
+### Step 6: Run the Main Simulation
+
+Once the required libraries are installed, run:
+
+```bash
+python main.py
+```
+
+If using Ubuntu or macOS without a virtual environment, run:
 
 ```bash
 python3 main.py
 ```
 
-To generate the videos:
+The program runs both controllers and allows the user to compare their performance using the same desired trajectory and obstacle position.
+
+### Step 7: Install FFmpeg (Optional)
+
+FFmpeg is used to generate MP4 simulation videos.
+
+This step is not required if the user only wants to run the main simulation or watch the videos already included in the repository.
+
+For Ubuntu:
+
+```bash
+sudo apt install ffmpeg
+```
+
+For Windows, open Command Prompt and run the following command if Windows Package Manager is available:
+
+```bash
+winget install --id Gyan.FFmpeg -e
+```
+
+For macOS, if Homebrew is installed:
+
+```bash
+brew install ffmpeg
+```
+
+Homebrew can be downloaded from:
+
+https://brew.sh/
+
+FFmpeg can also be downloaded from:
+
+https://ffmpeg.org/download.html
+
+Verify the installation by running:
+
+```bash
+ffmpeg -version
+```
+
+If the command is not recognized, restart the terminal and make sure FFmpeg is added to the system PATH.
+
+### Step 8: Run the Visualization
+
+To generate the robot visualization, run:
+
+```bash
+python visualization.py
+```
+
+If using Ubuntu or macOS without a virtual environment:
 
 ```bash
 python3 visualization.py
 ```
 
-The videos are saved inside the videos folder.
+The visualization shows the movement of the UR5 robot and its position with respect to the spherical obstacle.
 
-The simulation parameters can be modified directly in main.py. Running the simulation again may overwrite the previous results.
+### Step 9: Modify the Obstacle Position
 
-## Conclusion and Limitations
+The obstacle position and other simulation parameters can be modified inside the `main.py` file.
 
-From this project, we can see why having extra degrees of freedom in a robotic manipulator can be useful.
+This allows the user to test different obstacle positions and analyze how the designed controller responds under different conditions.
 
-By using the null space of the Jacobian, the robot is able to perform a secondary task while continuing to perform its main task, which in this case is trajectory tracking.
+After modifying the parameters, save the file and run the simulation again.
 
-One thing to take into consideration is that if the obstacle is placed directly on the desired trajectory of the end-effector, the designed controller may not be able to avoid it.
+## Simulation Results
 
-This is because the main task of the controller is still to follow the desired trajectory. In that situation, we would need to change the trajectory instead of only changing the configuration of the robot.
+### Basic Controller vs. Designed Controller
 
-Another limitation is that the simulation uses simplified robot geometry and checks for collisions at discrete time steps.
+![Controller Comparison](comparison.png)
 
-Because of this, the results do not guarantee obstacle avoidance for every possible environment or a physical UR5.
+The basic controller follows the desired trajectory without considering the obstacle.
 
-Overall, this project demonstrates how different linear algebra equations and concepts covered throughout the semester, such as forward kinematics, screw axes, Jacobians, pseudoinverse and null-space control, can be combined to solve a trajectory tracking and obstacle avoidance problem.
+The designed controller introduces a secondary task that allows the robot to modify its configuration while following the desired trajectory.
+
+This comparison helps demonstrate the importance of considering the entire robot configuration instead of only controlling the position of the end-effector.
+
+### Designed Controller – Different Views
+
+![Designed Controller Views](designed_views.png)
+
+Different views of the robot are included to better understand its movement and position with respect to the obstacle.
+
+These views also help visualize the clearance between the robot links and the obstacle.
+
+## Simulation Videos
+
+### Basic Controller vs. Designed Controller
+
+[Watch or download the comparison video](videos/comparison.mp4)
+
+### Designed Controller – Different Views
+
+[Watch or download the designed controller video](videos/designed_views.mp4)
 
 ## Project Homepage
 
-[View Project Homepage](https://priscilagarnicachavira-art.github.io/UR5-Obstacle-Avoidance/)
+The project homepage includes the project description, images, simulation videos, and access to the source code.
+
+[Open Project Homepage](https://priscilagarnicachavira-art.github.io/UR5-Obstacle-avoidance-/)
+
+## Troubleshooting
+
+### Python is not recognized
+
+Make sure Python is installed and added to the system PATH. Restart the terminal after installation.
+
+### NumPy or Matplotlib is not found
+
+Make sure the required libraries are installed:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+If using a virtual environment, make sure it is activated.
+
+On Ubuntu, if the system does not allow libraries to be installed directly, follow Step 4 to create a virtual environment.
+
+### Python cannot find a project file
+
+Make sure the terminal is located inside the extracted project folder.
+
+### The videos cannot be generated
+
+Make sure FFmpeg is installed correctly:
+
+```bash
+ffmpeg -version
+```
+
+### No graphical display is available
+
+Run the project on a computer with a graphical desktop environment. If using WSL, make sure graphical applications are supported.
+
+## Conclusion
+
+For this project, I developed an obstacle avoidance controller for a UR5 robotic manipulator using linear algebra equations and numerical calculations.
+
+The basic controller was used as a reference to demonstrate the limitations of following a desired trajectory without considering obstacles.
+
+The designed controller uses the redundancy of the robot to introduce a secondary obstacle avoidance task through null-space projection.
+
+This project helped me better understand how forward kinematics, the Jacobian matrix, the pseudoinverse, and null-space projection can be combined to control a robotic manipulator and perform more than one task.
+
+It also allowed me to apply the concepts learned in class to a simulation and evaluate the performance of the controller under different conditions.
