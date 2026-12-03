@@ -95,7 +95,7 @@
     <h1>Trajectory Tracking and Obstacle Avoidance</h1>
     <h3>6-DOF UR5 Robotic Manipulator</h3>
 
-    <p>Priscila Garnica</p>
+    <p>Priscila Garnica Chavira</p>
     <p>Modern Robotics</p>
     <p>University of Texas at El Paso</p>
     <p>Fall 2026</p>
@@ -389,6 +389,8 @@
     </p>
 
     <p>
+        I use the transpose of the Jacobian of each point
+        to obtain an avoidance direction in joint space.
         I then project this vector into the null space
         of the position Jacobian.
     </p>
@@ -660,7 +662,7 @@
     </p>
 
     <p class="equation">
-        Obstacle center = (-0.50, 0.11, 0.28)
+        Obstacle center = (-0.50, 0.11, 0.28) m
     </p>
 
     <p>
@@ -701,7 +703,7 @@
         in class.
     </p>
 
-    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-Avoidance/blob/main/robot.py">
+    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/robot.py">
         View robot.py
     </a>
 
@@ -714,7 +716,13 @@
         robot and the obstacle.
     </p>
 
-    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-Avoidance/blob/main/controller.py">
+    <p>
+        This is also where I calculate the pseudoinverse,
+        the null-space projection matrix and the
+        avoidance vector.
+    </p>
+
+    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/controller.py">
         View controller.py
     </a>
 
@@ -731,7 +739,12 @@
         and compares their results.
     </p>
 
-    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-Avoidance/blob/main/main.py">
+    <p>
+        I can change these parameters to see how
+        the robot behaves under different conditions.
+    </p>
+
+    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/main.py">
         View main.py
     </a>
 
@@ -750,7 +763,7 @@
         calculations are done using NumPy.
     </p>
 
-    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-Avoidance/blob/main/visualization.py">
+    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/visualization.py">
         View visualization.py
     </a>
 </section>
@@ -818,13 +831,13 @@
     </p>
 
     <p>
-        <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-Avoidance">
+        <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-">
             View Project Repository
         </a>
     </p>
 
     <p>
-        <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-Avoidance/blob/main/README.md">
+        <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/README.md">
             View README
         </a>
     </p>
