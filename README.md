@@ -354,12 +354,11 @@ I included this calculation because I needed a way to introduce obstacle avoidan
 
 The designed controller is defined as:
 
+
 $$
-\dot{q}_{designed}
-=
-J_p^+v_c+
-(I-J_p^+J_p)b
+\dot{q}_{\mathrm{designed}}=J_p^+v_c+(I-J_p^+J_p)b
 $$
+
 
 Where:
 
