@@ -3,852 +3,1373 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>UR5 Robotics Project</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>UR5 Robot - Obstacle Avoidance Controller</title>
+
+    <!-- MathJax is used to display mathematical equations -->
+
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['$$', '$$']]
+            }
+        };
+    </script>
+
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            color: #222;
-            margin: 0;
-            line-height: 1.6;
+
+        /* General page styling */
+
+        * {
+            box-sizing: border-box;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #fff4f8;
+            color: #49343d;
+            line-height: 1.7;
+        }
+
+        /* Header */
+
         header {
-            background-color: #16324f;
+            background: linear-gradient(
+                135deg,
+                #873657,
+                #b64b7a,
+                #d477a1
+            );
+
             color: white;
+            padding: 75px 20px;
             text-align: center;
-            padding: 35px 20px;
+        }
+
+        header h1 {
+            font-size: 38px;
+            margin: 0 0 15px;
+        }
+
+        header p {
+            font-size: 18px;
+            max-width: 850px;
+            margin: 15px auto;
+            color: #fff0f6;
+        }
+
+        /* Navigation bar */
+
+        nav {
+            background-color: #873657;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px 12px;
+            font-size: 15px;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: #ffc4df;
+        }
+
+        /* Main page content */
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 25px;
         }
 
         section {
-            max-width: 950px;
-            margin: 20px auto;
-            padding: 25px;
             background-color: white;
-            border-radius: 6px;
+            padding: 35px;
+            margin: 25px 0;
+            border-radius: 12px;
+
+            box-shadow:
+                0 4px 15px rgba(135, 54, 87, 0.08);
+
+            border: 1px solid #f4d9e5;
+            scroll-margin-top: 120px;
         }
 
         h2 {
-            color: #16324f;
+            color: #a33d6a;
+            border-bottom: 2px solid #efc2d5;
+            padding-bottom: 10px;
+            margin-top: 0;
         }
 
-        img, video {
+        h3 {
+            color: #a33d6a;
+            margin-top: 30px;
+        }
+
+        /* Buttons */
+
+        .button {
+            display: inline-block;
+            background-color: #a33d6a;
+            color: white;
+            padding: 12px 22px;
+            margin: 8px 5px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.2s,
+                        transform 0.2s;
+        }
+
+        .button:hover {
+            background-color: #873657;
+            transform: translateY(-2px);
+        }
+
+        .header-button {
+            background-color: white;
+            color: #a33d6a;
+        }
+
+        .header-button:hover {
+            background-color: #fce7f0;
+            color: #873657;
+        }
+
+        /* Mathematical equations */
+
+        .equation {
+            background-color: #fce7f0;
+            border-left: 4px solid #b64b7a;
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 6px;
+            overflow-x: auto;
+            color: #663049;
+        }
+
+        /* Project images */
+
+        .image-container {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .image-container img {
             width: 100%;
-            height: auto;
-            border-radius: 5px;
+            max-width: 950px;
+            border-radius: 8px;
+            border: 1px solid #efc2d5;
+        }
+
+        .caption {
+            font-size: 14px;
+            color: #795664;
+            margin-top: 10px;
+        }
+
+        /* Simulation videos */
+
+        video {
+            display: block;
+            width: 100%;
+            max-width: 950px;
+            margin: 20px auto;
+            border-radius: 10px;
+            background-color: black;
+            border: 2px solid #efc2d5;
+        }
+
+        /* Controller comparison cards */
+
+        .controller-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .controller-card {
+            padding: 22px;
+            background-color: #fff0f6;
+            border: 1px solid #efc2d5;
+            border-radius: 10px;
+        }
+
+        .controller-card h3 {
+            margin-top: 0;
+            color: #a33d6a;
+        }
+
+        /* Project files table */
+
+        .table-container {
+            overflow-x: auto;
         }
 
         table {
-            width: 100%;
             border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
         }
 
         th, td {
-            border: 1px solid #ccc;
-            padding: 10px;
-            text-align: center;
+            border: 1px solid #efc2d5;
+            padding: 13px;
+            text-align: left;
         }
 
         th {
-            background-color: #16324f;
+            background-color: #a33d6a;
             color: white;
         }
 
-        .equation {
-            background-color: #eeeeee;
-            text-align: center;
-            padding: 15px;
-            font-size: 19px;
-            overflow-wrap: anywhere;
+        tr:nth-child(even) {
+            background-color: #fff0f6;
         }
 
-        a {
-            color: #245a91;
+        td a {
+            color: #a33d6a;
+            text-decoration: none;
+            font-weight: bold;
         }
+
+        td a:hover {
+            text-decoration: underline;
+        }
+
+        /* Installation section */
+
+        .installation-box {
+            background-color: #fff0f6;
+            border-left: 4px solid #b64b7a;
+            padding: 22px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .installation-box h3 {
+            margin-top: 0;
+        }
+
+        code {
+            background-color: #f9dce9;
+            color: #873657;
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+
+        /* Footer */
 
         footer {
-            background-color: #16324f;
+            background-color: #873657;
             color: white;
+            padding: 30px 20px;
             text-align: center;
-            padding: 20px;
         }
 
-        @media (max-width: 600px) {
+        footer a {
+            color: #ffc4df;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Mobile device compatibility */
+
+        @media (max-width: 700px) {
+
+            header h1 {
+                font-size: 28px;
+            }
+
+            header p {
+                font-size: 16px;
+            }
+
+            header {
+                padding: 45px 15px;
+            }
+
+            main {
+                padding: 12px;
+            }
+
             section {
-                margin: 10px;
-                padding: 15px;
+                padding: 20px;
+                scroll-margin-top: 150px;
             }
 
-            th, td {
-                padding: 6px;
+            .controller-grid {
+                grid-template-columns: 1fr;
             }
+
+            nav a {
+                font-size: 13px;
+                margin: 5px 7px;
+            }
+
         }
+
     </style>
+
 </head>
+
 
 <body>
 
-<header>
-    <h1>Trajectory Tracking and Obstacle Avoidance</h1>
-    <h3>6-DOF UR5 Robotic Manipulator</h3>
+    <!-- Project header -->
 
-    <p>Priscila Garnica Chavira</p>
-    <p>Modern Robotics</p>
-    <p>University of Texas at El Paso</p>
-    <p>Fall 2026</p>
-</header>
+    <header>
 
-<section>
-    <h2>Project Objective</h2>
+        <h1>
+            UR5 Robot – Obstacle Avoidance Controller
+        </h1>
 
-    <p>
-        The main objective of this project is to move the
-        end-effector of a robotic manipulator from point A
-        to point B while avoiding an obstacle.
-    </p>
+        <p>
+            Position tracking and obstacle avoidance for a
+            six-degree-of-freedom robotic manipulator using
+            linear algebra and numerical methods.
+        </p>
 
-    <p>
-        For this project, I compare two different controllers
-        using the same robot, initial configuration, desired
-        trajectory and obstacle position.
-    </p>
-
-    <p>
-        The basic controller only takes into consideration
-        the desired trajectory of the end-effector, while
-        the designed controller also takes into consideration
-        the distance between the links of the robot and
-        the obstacle.
-    </p>
-
-    <p>
-        The project is based on linear algebra equations
-        and different concepts that we covered throughout
-        the semester. I use Python and NumPy for the
-        mathematical calculations and Matplotlib for the
-        visualization of the robot.
-    </p>
-
-    <p>
-        The simulation runs on Ubuntu using WSL2 without
-        using ROS or specialized robotics libraries.
-    </p>
-</section>
-
-<section>
-    <h2>Robot Manipulator</h2>
-
-    <p>
-        For this project, I decided to use the UR5 manipulator
-        as a reference since it has six revolute joints.
-    </p>
-
-    <p>
-        Since I am only interested in controlling the position
-        of the end-effector in x, y and z, the robot has three
-        extra degrees of freedom when the position Jacobian
-        has full row rank.
-    </p>
-
-    <p class="equation">
-        Redundant DOF = 6 - 3 = 3
-    </p>
-
-    <p>
-        The reason why redundancy is important is because
-        it allows the robot to change its configuration
-        without necessarily changing the position of
-        the end-effector.
-    </p>
-
-    <p>
-        This is what makes it possible to avoid the obstacle
-        while continuing to follow the desired trajectory.
-    </p>
-
-    <p>
-        For the simulation, I use a simplified geometry
-        based on the dimensions of the UR5 instead of
-        using the actual CAD model.
-    </p>
-
-    <p>
-        <a href="https://github.com/parhamkebria/UR5">
-            UR5 Reference Model
+        <a class="button header-button"
+           href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-"
+           target="_blank"
+           rel="noopener noreferrer">
+            GitHub Repository
         </a>
-    </p>
 
-    <p>
-        <a href="https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/">
-            UR5 Dimensions
+        <a class="button header-button"
+           href="#results">
+            Simulation Results
         </a>
-    </p>
-</section>
 
-<section>
-    <h2>Forward Kinematics</h2>
-
-    <p>
-        To calculate the position and orientation of the
-        end-effector, I use the Product of Exponentials
-        equation.
-    </p>
-
-    <p class="equation">
-        T(q) =
-        e<sup>[S₁]q₁</sup>
-        e<sup>[S₂]q₂</sup>
-        ...
-        e<sup>[S₆]q₆</sup>M
-    </p>
-
-    <p>
-        M represents the home configuration of the robot,
-        S represents the screw axis of each joint,
-        and q represents the joint angles.
-    </p>
-
-    <p>
-        To obtain the linear part of each screw axis,
-        I use the following equation:
-    </p>
-
-    <p class="equation">
-        v = -ω × r
-    </p>
-
-    <p>
-        With this information, I can calculate the
-        configuration of the robot for different
-        joint angles.
-    </p>
-</section>
-
-<section>
-    <h2>Basic Controller</h2>
-
-    <p>
-        For the basic controller, I use the Jacobian
-        to relate the velocities of the joints to
-        the velocity of the end-effector.
-    </p>
-
-    <p class="equation">
-        ṗ = J(q)q̇
-    </p>
-
-    <p>
-        Since the position Jacobian is a 3 by 6 matrix,
-        I cannot obtain its regular inverse.
-        For that reason, I use the pseudoinverse,
-        assuming that the Jacobian has full row rank.
-    </p>
-
-    <p class="equation">
-        J<sup>+</sup> =
-        J<sup>T</sup>(JJ<sup>T</sup>)<sup>-1</sup>
-    </p>
-
-    <p>
-        I also include a proportional gain to correct
-        the difference between the desired and actual
-        position of the end-effector.
-    </p>
-
-    <p class="equation">
-        v<sub>c</sub> =
-        ṗ<sub>d</sub> +
-        K<sub>p</sub>(p<sub>d</sub> - p)
-    </p>
-
-    <p>
-        With this information, I can calculate the
-        joint velocities.
-    </p>
-
-    <p class="equation">
-        q̇ = J<sup>+</sup>v<sub>c</sub>
-    </p>
-
-    <p>
-        The problem with this controller is that it
-        does not take into consideration the position
-        of the obstacle.
-    </p>
-
-    <p>
-        Even if the end-effector is following the
-        desired trajectory correctly, one of the other
-        links of the robot can still collide with
-        the obstacle.
-    </p>
-</section>
-
-<section>
-    <h2>Designed Controller</h2>
-
-    <p>
-        For the designed controller, I use the same
-        equation as the basic controller, but I add
-        another term using the null space of the Jacobian.
-    </p>
-
-    <p class="equation">
-        q̇ = J<sup>+</sup>v<sub>c</sub> +
-        (I - J<sup>+</sup>J)b
-    </p>
-
-    <p>
-        The first part of the equation is responsible
-        for following the desired trajectory, while the
-        second part allows the robot to change its
-        configuration to avoid the obstacle.
-    </p>
-
-    <p>
-        To understand why this works, we can multiply
-        the null-space projection matrix by the Jacobian.
-    </p>
-
-    <p class="equation">
-        J(I - J<sup>+</sup>J) =
-        J - JJ<sup>+</sup>J = 0
-    </p>
-
-    <p>
-        This means that the second part of the equation
-        does not directly affect the instantaneous
-        velocity of the end-effector.
-    </p>
-
-    <p>
-        Because of this, I can take advantage of the
-        extra degrees of freedom of the robot to
-        perform both tasks.
-    </p>
-
-    <h3>Obstacle Avoidance</h3>
-
-    <p>
-        To determine how close the robot is to the
-        obstacle, I calculate the distance between
-        the closest point of each link and the
-        center of the sphere.
-    </p>
-
-    <p class="equation">
-        d<sub>i</sub> =
-        ||p<sub>i</sub> - c|| -
-        r<sub>o</sub> - r<sub>l</sub>
-    </p>
-
-    <p>
-        I subtract the radius of the sphere and the
-        simplified radius of the robot link to obtain
-        the clearance.
-    </p>
-
-    <ul>
-        <li>Positive clearance means there is no collision.</li>
-        <li>Negative clearance means there is a collision.</li>
-        <li>Zero clearance means there is contact.</li>
-    </ul>
-
-    <p>
-        When one of the links gets close enough to
-        the obstacle, I calculate a unit vector
-        pointing away from the sphere.
-    </p>
-
-    <p class="equation">
-        n<sub>i</sub> =
-        (p<sub>i</sub> - c) /
-        ||p<sub>i</sub> - c||
-    </p>
-
-    <p>
-        The avoidance vector is calculated using
-        the following equation.
-    </p>
-
-    <p class="equation">
-        b =
-        Σ<sub>dᵢ &lt; dₛ</sub>
-        K<sub>a</sub>(d<sub>s</sub> - d<sub>i</sub>)
-        J<sub>i</sub><sup>T</sup>n<sub>i</sub>
-    </p>
-
-    <p>
-        The avoidance gain determines the strength
-        of the avoidance term, while the influence
-        distance determines when the robot starts
-        reacting to the obstacle.
-    </p>
-
-    <p>
-        I use the transpose of the Jacobian of each point
-        to obtain an avoidance direction in joint space.
-        I then project this vector into the null space
-        of the position Jacobian.
-    </p>
-</section>
-
-<section>
-    <h2>Simulation Parameters</h2>
-
-    <p>
-        To make a fair comparison between both controllers,
-        I use the same initial configuration, desired
-        trajectory and obstacle position.
-    </p>
-
-    <table>
-        <tr>
-            <th>Parameter</th>
-            <th>Value</th>
-        </tr>
-
-        <tr>
-            <td>Degrees of freedom</td>
-            <td>6</td>
-        </tr>
-
-        <tr>
-            <td>Simulation time</td>
-            <td>5 seconds</td>
-        </tr>
-
-        <tr>
-            <td>Time step</td>
-            <td>0.02 seconds</td>
-        </tr>
-
-        <tr>
-            <td>Tracking gain (Kp)</td>
-            <td>8</td>
-        </tr>
-
-        <tr>
-            <td>Avoidance gain (Ka)</td>
-            <td>75</td>
-        </tr>
-
-        <tr>
-            <td>Influence distance</td>
-            <td>0.10 m</td>
-        </tr>
-
-        <tr>
-            <td>Obstacle radius</td>
-            <td>0.045 m</td>
-        </tr>
-
-        <tr>
-            <td>Link radius</td>
-            <td>0.025 m</td>
-        </tr>
-
-        <tr>
-            <td>Obstacle position (x, y, z)</td>
-            <td>(-0.50, 0.11, 0.28) m</td>
-        </tr>
-    </table>
-
-    <p>
-        The initial joint configuration in degrees is:
-    </p>
-
-    <p class="equation">
-        q<sub>0</sub> =
-        [0, -60, 90, -60, 45, 0]<sup>T</sup>
-    </p>
-
-    <p>
-        The desired trajectory is a straight line
-        between points A and B.
-    </p>
-
-    <p class="equation">
-        A = (-0.649922, -0.167345, 0.208223) m
-    </p>
-
-    <p class="equation">
-        B = (-0.569922, 0.192655, 0.228223) m
-    </p>
-
-    <p>
-        At every time step, I update the joint angles
-        using the calculated joint velocities.
-    </p>
-
-    <p class="equation">
-        q<sub>k+1</sub> =
-        q<sub>k</sub> + q̇<sub>k</sub> Δt
-    </p>
-</section>
-
-<section>
-    <h2>Comparison Between Both Controllers</h2>
-
-    <img src="./comparison.png"
-         alt="Comparison between both controllers">
-
-    <p>
-        In this simulation, we can see how both robots
-        start with the same configuration and follow
-        practically the same desired trajectory.
-    </p>
-
-    <p>
-        The main difference is that the basic controller
-        collides with the sphere, while the designed
-        controller changes its configuration to move
-        its links away from the obstacle.
-    </p>
-
-    <h3>Simulation Video</h3>
-
-    <video controls playsinline preload="metadata"
-           poster="./comparison.png">
-
-        <source src="./videos/comparison.mp4"
-                type="video/mp4">
-
-        Your browser does not support this video.
-    </video>
-
-    <p>
-        <a href="./videos/comparison.mp4">
-            Open Comparison Video
+        <a class="button header-button"
+           href="#installation">
+            How to Run the Project
         </a>
-    </p>
-</section>
 
-<section>
-    <h2>Different Viewing Angles</h2>
+    </header>
 
-    <img src="./designed_views.png"
-         alt="Different viewing angles of the designed controller">
 
-    <p>
-        I also include different views of the simulation
-        to make it easier to understand how the robot
-        moves with respect to the obstacle.
-    </p>
+    <!-- Navigation menu -->
 
-    <p>
-        These views also help visualize the desired
-        and actual trajectories of the end-effector.
-    </p>
+    <nav>
 
-    <video controls playsinline preload="metadata"
-           poster="./designed_views.png">
+        <a href="#description">Description</a>
 
-        <source src="./videos/designed_views.mp4"
-                type="video/mp4">
+        <a href="#mathematics">Mathematics</a>
 
-        Your browser does not support this video.
-    </video>
+        <a href="#controllers">Controllers</a>
 
-    <p>
-        <a href="./videos/designed_views.mp4">
-            Open Different Viewing Angles Video
-        </a>
-    </p>
-</section>
+        <a href="#results">Results</a>
 
-<section>
-    <h2>Results</h2>
+        <a href="#videos">Videos</a>
 
-    <p>
-        The following results correspond to the
-        original simulation parameters.
-    </p>
+        <a href="#code">Source Code</a>
 
-    <table>
-        <tr>
-            <th>Parameter</th>
-            <th>Basic Controller</th>
-            <th>Designed Controller</th>
-        </tr>
+        <a href="#installation">Installation</a>
 
-        <tr>
-            <td>Minimum clearance</td>
-            <td>-60.105 mm</td>
-            <td>10.934 mm</td>
-        </tr>
+        <a href="#conclusion">Conclusion</a>
 
-        <tr>
-            <td>Maximum tracking error</td>
-            <td>0.014 mm</td>
-            <td>0.075 mm</td>
-        </tr>
+    </nav>
 
-        <tr>
-            <td>Final tracking error</td>
-            <td>0.011 mm</td>
-            <td>0.015 mm</td>
-        </tr>
 
-        <tr>
-            <td>Collision samples</td>
-            <td>202</td>
-            <td>0</td>
-        </tr>
-    </table>
+    <main>
 
-    <p>
-        Something interesting about the results is
-        that the basic controller has a smaller
-        tracking error compared to the designed controller.
-    </p>
+        <!-- Project description -->
 
-    <p>
-        However, this does not necessarily mean that
-        it is a better controller for this project
-        since it collides with the obstacle.
-    </p>
+        <section id="description">
 
-    <p>
-        With the designed controller, there is a small
-        increase in tracking error, but the robot is
-        able to maintain a positive clearance at all
-        the sampled configurations.
-    </p>
-</section>
+            <h2>Project Description</h2>
 
-<section>
-    <h2>Testing Different Conditions</h2>
+            <p>
+                The purpose of this project is to develop an
+                obstacle avoidance controller for a UR5 robotic
+                manipulator with six degrees of freedom.
+            </p>
 
-    <h3>Avoidance Gain</h3>
+            <p>
+                The main objective is to move the end-effector
+                from an initial position A to a desired position B
+                while avoiding a spherical obstacle.
+            </p>
 
-    <p>
-        Another way to test the performance of the
-        designed controller is by changing the
-        avoidance gain in main.py.
-    </p>
+            <p>
+                For this project, I developed a basic controller
+                and a designed controller. The basic controller
+                follows the desired trajectory without considering
+                the obstacle, while the designed controller uses
+                the redundancy of the robot to perform an
+                additional obstacle avoidance task.
+            </p>
 
-    <p class="equation">
-        Ka = 75.0
-    </p>
+            <p>
+                The calculations were developed using Python,
+                linear algebra equations, and numerical methods
+                without using a specialized robotics toolbox.
+            </p>
 
-    <p>
-        When the avoidance gain is equal to zero,
-        the second term of the designed controller
-        becomes zero. Because of this, both
-        controllers should behave the same way.
-    </p>
+            <h3>Project Objectives</h3>
 
-    <p>
-        Increasing the avoidance gain does not
-        necessarily mean that the controller will
-        perform better.
-    </p>
+            <ul>
 
-    <p>
-        It is important to take into consideration
-        both the tracking error and minimum clearance
-        when selecting the avoidance gain.
-    </p>
+                <li>
+                    Model the kinematics of a 6-DOF robotic
+                    manipulator.
+                </li>
 
-    <h3>Obstacle Position</h3>
+                <li>
+                    Calculate the forward kinematics and
+                    Jacobian matrix.
+                </li>
 
-    <p>
-        The position of the obstacle can also be changed
-        directly in main.py.
-    </p>
+                <li>
+                    Develop a basic position tracking controller.
+                </li>
 
-    <p class="equation">
-        Obstacle center = (-0.50, 0.11, 0.28) m
-    </p>
+                <li>
+                    Use robot redundancy for obstacle avoidance.
+                </li>
 
-    <p>
-        By changing the x, y and z coordinates of the
-        sphere, I can test the behavior of both
-        controllers under different conditions.
-    </p>
+                <li>
+                    Compare the performance of both controllers.
+                </li>
 
-    <p>
-        There is no need to change the controller
-        equations since the distance and avoidance
-        direction are calculated based on the
-        position of the sphere.
-    </p>
+                <li>
+                    Visualize the movement of the robot and its
+                    interaction with the obstacle.
+                </li>
 
-    <p>
-        However, this does not mean that the controller
-        will be able to avoid the obstacle in every
-        possible position.
-    </p>
-</section>
+            </ul>
 
-<section>
-    <h2>Code Explanation</h2>
+        </section>
 
-    <h3>robot.py</h3>
 
-    <p>
-        This is where I define the dimensions of the
-        robot, the home configuration, screw axes,
-        transformation matrices, forward kinematics
-        and Jacobian matrices.
-    </p>
+        <!-- Mathematical background -->
 
-    <p>
-        These calculations are based on different
-        linear algebra equations that we covered
-        in class.
-    </p>
+        <section id="mathematics">
 
-    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/robot.py">
-        View robot.py
-    </a>
+            <h2>Mathematical Background</h2>
 
-    <h3>controller.py</h3>
 
-    <p>
-        This file contains the equations for both
-        controllers and the calculations needed
-        to determine the distance between the
-        robot and the obstacle.
-    </p>
+            <h3>1. Forward Kinematics</h3>
 
-    <p>
-        This is also where I calculate the pseudoinverse,
-        the null-space projection matrix and the
-        avoidance vector.
-    </p>
+            <p>
+                Forward kinematics is used to calculate the
+                position and orientation of the end-effector
+                based on the joint angles of the robot.
+            </p>
 
-    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/controller.py">
-        View controller.py
-    </a>
+            <div class="equation">
 
-    <h3>main.py</h3>
+                $$
+                T_{06}(q)=
+                T_{01}T_{12}T_{23}T_{34}T_{45}T_{56}
+                $$
 
-    <p>
-        This is where I define the initial configuration,
-        points A and B, the position of the obstacle
-        and the simulation parameters.
-    </p>
+            </div>
 
-    <p>
-        This file also executes both controllers
-        and compares their results.
-    </p>
+            <p>
+                Each transformation matrix represents the
+                position and orientation of one coordinate frame
+                with respect to the previous frame.
+            </p>
 
-    <p>
-        I can change these parameters to see how
-        the robot behaves under different conditions.
-    </p>
+            <p>
+                By multiplying these matrices, I can determine
+                the position of the end-effector and the
+                configuration of the robot.
+            </p>
 
-    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/main.py">
-        View main.py
-    </a>
 
-    <h3>visualization.py</h3>
+            <h3>2. Jacobian Matrix</h3>
 
-    <p>
-        This file uses the joint configurations
-        obtained from the simulation to visualize
-        the motion of the robot in three dimensions.
-    </p>
+            <p>
+                The Jacobian matrix relates the joint velocities
+                of the robot to the Cartesian velocity of the
+                end-effector.
+            </p>
 
-    <p>
-        It also generates the videos used to compare
-        both controllers. Matplotlib is only used
-        for visualization, while the mathematical
-        calculations are done using NumPy.
-    </p>
+            <div class="equation">
 
-    <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/visualization.py">
-        View visualization.py
-    </a>
-</section>
+                $$
+                \dot{x}=J(q)\dot{q}
+                $$
 
-<section>
-    <h2>Conclusion and Limitations</h2>
+            </div>
 
-    <p>
-        From this project, we can see why having
-        extra degrees of freedom in a robotic
-        manipulator can be useful.
-    </p>
+            <ul>
 
-    <p>
-        By using the null space of the Jacobian,
-        the robot is able to perform a secondary
-        task while continuing to perform its main
-        task, which in this case is trajectory tracking.
-    </p>
+                <li>
+                    \(J(q)\): Jacobian matrix.
+                </li>
 
-    <p>
-        One thing to take into consideration is
-        that if the obstacle is placed directly on
-        the desired trajectory of the end-effector,
-        the designed controller may not be able
-        to avoid it.
-    </p>
+                <li>
+                    \(\dot{q}\): Joint velocities.
+                </li>
 
-    <p>
-        This is because the main task of the
-        controller is still to follow the desired
-        trajectory. In that situation, we would need
-        to change the trajectory instead of only
-        changing the configuration of the robot.
-    </p>
+                <li>
+                    \(\dot{x}\): Cartesian velocity of the
+                    end-effector.
+                </li>
 
-    <p>
-        Another limitation is that the simulation
-        uses simplified robot geometry and checks
-        for collisions at discrete time steps.
-        Because of this, the results do not guarantee
-        obstacle avoidance for every possible
-        environment or a physical UR5.
-    </p>
+            </ul>
 
-    <p>
-        Overall, this project demonstrates how
-        different linear algebra equations and
-        concepts covered throughout the semester,
-        such as forward kinematics, screw axes,
-        Jacobians, pseudoinverse and null-space
-        control, can be combined to solve a
-        trajectory tracking and obstacle avoidance
-        problem.
-    </p>
-</section>
+            <p>
+                Since the robot has six joints and the main
+                position task only requires three Cartesian
+                coordinates, the robot has redundant degrees
+                of freedom that can be used for a secondary
+                task such as obstacle avoidance.
+            </p>
 
-<section>
-    <h2>GitHub Repository</h2>
 
-    <p>
-        All the Python files, detailed comments
-        and project documentation are available
-        in my GitHub repository.
-    </p>
+            <h3>3. Position Error</h3>
 
-    <p>
-        <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-">
-            View Project Repository
-        </a>
-    </p>
+            <p>
+                The position error is calculated as the
+                difference between the desired and actual
+                position of the end-effector.
+            </p>
 
-    <p>
-        <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/README.md">
-            View README
-        </a>
-    </p>
-</section>
+            <div class="equation">
 
-<footer>
-    <p>Priscila Garnica Chavira</p>
-    <p>Modern Robotics</p>
-    <p>University of Texas at El Paso</p>
-    <p>Fall 2026</p>
-</footer>
+                $$
+                e=x_d-x
+                $$
+
+            </div>
+
+            <ul>
+
+                <li>
+                    \(x_d\): Desired position.
+                </li>
+
+                <li>
+                    \(x\): Actual position.
+                </li>
+
+                <li>
+                    \(e\): Position error.
+                </li>
+
+            </ul>
+
+            <p>
+                This error is used to correct the movement of
+                the robot as it follows the desired trajectory.
+            </p>
+
+
+            <h3>4. Desired Cartesian Velocity</h3>
+
+            <p>
+                The desired Cartesian velocity combines the
+                velocity of the desired trajectory with a
+                correction based on the position error.
+            </p>
+
+            <div class="equation">
+
+                $$
+                v=\dot{x}_d+K_pe
+                $$
+
+            </div>
+
+            <p>
+                The proportional gain \(K_p\) determines how
+                strongly the controller responds to the
+                position error.
+            </p>
+
+
+            <h3>5. Joint Position Update</h3>
+
+            <p>
+                After calculating the joint velocities, I update
+                the joint positions using numerical integration.
+            </p>
+
+            <div class="equation">
+
+                $$
+                q_{k+1}=q_k+\dot{q}_k\Delta t
+                $$
+
+            </div>
+
+            <ul>
+
+                <li>
+                    \(q_k\): Current joint configuration.
+                </li>
+
+                <li>
+                    \(\dot{q}_k\): Calculated joint velocity.
+                </li>
+
+                <li>
+                    \(\Delta t\): Simulation time step.
+                </li>
+
+            </ul>
+
+            <p>
+                This calculation is repeated throughout the
+                simulation to update the configuration and
+                movement of the robot.
+            </p>
+
+        </section>
+
+
+        <!-- Controller design -->
+
+        <section id="controllers">
+
+            <h2>Controller Design</h2>
+
+            <div class="controller-grid">
+
+                <div class="controller-card">
+
+                    <h3>Basic Controller</h3>
+
+                    <p>
+                        The basic controller uses the pseudoinverse
+                        of the Jacobian to calculate the joint
+                        velocities required to follow the desired
+                        trajectory.
+                    </p>
+
+                    <p>
+                        This controller does not consider the
+                        location of the obstacle.
+                    </p>
+
+                </div>
+
+
+                <div class="controller-card">
+
+                    <h3>Designed Controller</h3>
+
+                    <p>
+                        The designed controller uses the redundancy
+                        of the robot to introduce an additional
+                        obstacle avoidance task.
+                    </p>
+
+                    <p>
+                        This allows the robot to modify its
+                        configuration while continuing to follow
+                        the desired trajectory.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <h3>Basic Controller Equation</h3>
+
+            <div class="equation">
+
+                $$
+                \dot{q}=J^{+}(q)v
+                $$
+
+            </div>
+
+            <p>
+                The pseudoinverse \(J^{+}\) is used to
+                calculate the joint velocities from the
+                desired Cartesian velocity.
+            </p>
+
+            <p>
+                Since the basic controller only focuses on
+                following the trajectory, the robot may collide
+                with the obstacle even when the end-effector
+                is moving toward the desired position.
+            </p>
+
+
+            <h3>Designed Controller Equation</h3>
+
+            <div class="equation">
+
+                $$
+                \dot{q}=J^{+}(q)v+
+                \left(I-J^{+}(q)J(q)\right)\dot{q}_0
+                $$
+
+            </div>
+
+            <p>
+                The first term controls the position of the
+                end-effector. The second term allows the robot
+                to perform the obstacle avoidance task.
+            </p>
+
+            <ul>
+
+                <li>
+                    \(I\): Identity matrix.
+                </li>
+
+                <li>
+                    \(\dot{q}_0\): Secondary obstacle
+                    avoidance task.
+                </li>
+
+                <li>
+                    \(J^{+}\): Pseudoinverse of the Jacobian.
+                </li>
+
+            </ul>
+
+
+            <h3>Null-Space Projection</h3>
+
+            <div class="equation">
+
+                $$
+                N(q)=I-J^{+}(q)J(q)
+                $$
+
+            </div>
+
+            <p>
+                The null-space projection allows the robot
+                to use its redundant degrees of freedom for
+                a secondary task while minimizing interference
+                with the main position task.
+            </p>
+
+
+            <h3>Obstacle Avoidance Task</h3>
+
+            <p>
+                The secondary task focuses on increasing the
+                distance between the robot links and the
+                spherical obstacle.
+            </p>
+
+            <p>
+                A simplified capsule collision model is used
+                to evaluate the clearance between the robot
+                links and the obstacle.
+            </p>
+
+            <p>
+                This is important because avoiding a collision
+                requires considering the entire configuration
+                of the robot, not only the position of the
+                end-effector.
+            </p>
+
+        </section>
+
+
+        <!-- Simulation results -->
+
+        <section id="results">
+
+            <h2>Simulation Results</h2>
+
+            <p>
+                Both controllers were evaluated using the same
+                desired trajectory and obstacle position.
+                This allows their behavior to be compared under
+                the same conditions.
+            </p>
+
+
+            <h3>Basic Controller vs. Designed Controller</h3>
+
+            <div class="image-container">
+
+                <img src="./comparison.png"
+                     alt="Comparison between the basic controller
+                     and designed obstacle avoidance controller"
+                     loading="lazy">
+
+                <p class="caption">
+
+                    Figure 1. Comparison between the basic
+                    controller and the designed controller.
+
+                </p>
+
+            </div>
+
+            <p>
+                The basic controller follows the desired
+                trajectory without considering the obstacle.
+                The designed controller introduces an additional
+                task that allows the robot to modify its
+                configuration to improve obstacle clearance.
+            </p>
+
+            <p>
+                The visualization helps compare the movement
+                of both controllers and evaluate their
+                interaction with the spherical obstacle.
+            </p>
+
+
+            <h3>Designed Controller – Different Views</h3>
+
+            <div class="image-container">
+
+                <img src="./designed_views.png"
+                     alt="Different views of the designed
+                     obstacle avoidance controller"
+                     loading="lazy">
+
+                <p class="caption">
+
+                    Figure 2. Different perspectives of the
+                    designed obstacle avoidance controller.
+
+                </p>
+
+            </div>
+
+            <p>
+                Different views of the robot are included
+                to better understand its movement and position
+                with respect to the obstacle.
+            </p>
+
+            <p>
+                These perspectives also help visualize the
+                clearance between the robot links and the
+                spherical obstacle.
+            </p>
+
+        </section>
+
+
+        <!-- Simulation videos -->
+
+        <section id="videos">
+
+            <h2>Simulation Videos</h2>
+
+
+            <h3>Basic Controller vs. Designed Controller</h3>
+
+            <p>
+                This video compares the movement of both
+                controllers during the simulation.
+            </p>
+
+            <video controls
+                   preload="metadata"
+                   playsinline>
+
+                <source src="./videos/comparison.mp4"
+                        type="video/mp4">
+
+                Your browser does not support video playback.
+
+            </video>
+
+            <a class="button"
+               href="./videos/comparison.mp4"
+               download>
+
+                Download Comparison Video
+
+            </a>
+
+
+            <h3>Designed Controller – Different Views</h3>
+
+            <p>
+                This video shows the movement of the designed
+                controller from different perspectives to
+                better understand the obstacle avoidance
+                behavior.
+            </p>
+
+            <video controls
+                   preload="metadata"
+                   playsinline>
+
+                <source src="./videos/designed_views.mp4"
+                        type="video/mp4">
+
+                Your browser does not support video playback.
+
+            </video>
+
+            <a class="button"
+               href="./videos/designed_views.mp4"
+               download>
+
+                Download Designed Controller Video
+
+            </a>
+
+        </section>
+
+
+        <!-- Development environment and source code -->
+
+        <section id="code">
+
+            <h2>Development Environment and Source Code</h2>
+
+            <p>
+                This project was developed and tested using
+                Ubuntu through Windows Subsystem for Linux
+                (WSL2).
+            </p>
+
+
+            <h3>Development Tools</h3>
+
+            <ul>
+
+                <li>Python 3</li>
+
+                <li>Ubuntu</li>
+
+                <li>Windows Subsystem for Linux (WSL2)</li>
+
+                <li>NumPy</li>
+
+                <li>Matplotlib</li>
+
+                <li>FFmpeg</li>
+
+                <li>Visual Studio Code</li>
+
+            </ul>
+
+            <p>
+                NumPy was used for linear algebra, matrix
+                operations, and numerical calculations.
+                Matplotlib was used for plotting and
+                visualizing the movement of the robot.
+                FFmpeg was used to generate the simulation
+                videos.
+            </p>
+
+
+            <h3>Project Files</h3>
+
+            <p>
+                The source code includes comments explaining
+                the different sections, calculations, and
+                purpose of the equations used in the project.
+            </p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>File</th>
+
+                            <th>Description</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+
+                            <td>
+
+                                <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/robot.py"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    robot.py
+
+                                </a>
+
+                            </td>
+
+                            <td>
+
+                                Defines the robot geometry,
+                                forward kinematics, and
+                                Jacobian calculations.
+
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+
+                                <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/controller.py"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    controller.py
+
+                                </a>
+
+                            </td>
+
+                            <td>
+
+                                Contains the basic controller
+                                and the designed obstacle
+                                avoidance controller.
+
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+
+                                <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/main.py"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    main.py
+
+                                </a>
+
+                            </td>
+
+                            <td>
+
+                                Defines the simulation,
+                                desired trajectory, obstacle,
+                                and controller comparison.
+
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+
+                                <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/visualization.py"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    visualization.py
+
+                                </a>
+
+                            </td>
+
+                            <td>
+
+                                Generates the robot
+                                visualization and
+                                simulation videos.
+
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+
+                                <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/requirements.txt"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    requirements.txt
+
+                                </a>
+
+                            </td>
+
+                            <td>
+
+                                Contains the Python libraries
+                                required to run the project.
+
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+
+                                <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/README.md"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    README.md
+
+                                </a>
+
+                            </td>
+
+                            <td>
+
+                                Contains the project
+                                documentation and detailed
+                                installation instructions.
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <br>
+
+            <a class="button"
+               href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                View Complete Repository
+
+            </a>
+
+            <a class="button"
+               href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/archive/refs/heads/main.zip">
+
+                Download Project Files
+
+            </a>
+
+        </section>
+
+
+        <!-- Installation and execution instructions -->
+
+        <section id="installation">
+
+            <h2>Installation and Execution</h2>
+
+            <p>
+                This project was developed using Ubuntu through
+                Windows Subsystem for Linux (WSL2). To reproduce
+                the same development environment, Windows users
+                are recommended to install WSL2 and Ubuntu.
+            </p>
+
+            <p>
+                The GitHub README contains detailed instructions
+                for running the project on a new computer
+                without any previously installed programming
+                tools or Python libraries.
+            </p>
+
+
+            <div class="installation-box">
+
+                <h3>Installation Overview</h3>
+
+                <ol>
+
+                    <li>
+                        Install WSL2 and Ubuntu.
+                    </li>
+
+                    <li>
+                        Update Ubuntu and install Python,
+                        Git, and the required tools.
+                    </li>
+
+                    <li>
+                        Download the GitHub repository.
+                    </li>
+
+                    <li>
+                        Create a virtual environment
+                        (recommended).
+                    </li>
+
+                    <li>
+                        Install the Python libraries listed
+                        in requirements.txt.
+                    </li>
+
+                    <li>
+                        Install FFmpeg if generating new
+                        simulation videos.
+                    </li>
+
+                    <li>
+                        Configure graphical display support
+                        if needed.
+                    </li>
+
+                    <li>
+                        Run the main simulation.
+                    </li>
+
+                    <li>
+                        Run the robot visualization.
+                    </li>
+
+                </ol>
+
+                <p>
+                    A virtual environment was not used during
+                    the development of this project, but it is
+                    recommended for new users to avoid
+                    dependency conflicts.
+                </p>
+
+                <p>
+                    The README also includes instructions for
+                    modifying the obstacle position, running
+                    the project again, and troubleshooting
+                    common installation problems.
+                </p>
+
+                <a class="button"
+                   href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-/blob/main/README.md#installation-and-how-to-run-the-project"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    View Detailed Installation Instructions
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- Project conclusion -->
+
+        <section id="conclusion">
+
+            <h2>Conclusion</h2>
+
+            <p>
+                For this project, I developed an obstacle
+                avoidance controller for a UR5 robotic
+                manipulator using linear algebra equations
+                and numerical calculations.
+            </p>
+
+            <p>
+                The basic controller was used as a reference
+                to demonstrate the limitations of following
+                a desired trajectory without considering
+                obstacles.
+            </p>
+
+            <p>
+                The designed controller uses the redundancy
+                of the robot to introduce a secondary obstacle
+                avoidance task through null-space projection.
+            </p>
+
+            <p>
+                This project helped me better understand how
+                forward kinematics, the Jacobian matrix, the
+                pseudoinverse, and null-space projection can
+                be combined to control a robotic manipulator
+                and perform more than one task.
+            </p>
+
+            <p>
+                It also allowed me to apply the concepts
+                learned in class to a simulation and evaluate
+                the performance of the controller under
+                different obstacle positions.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- Page footer -->
+
+    <footer>
+
+        <p>
+            <strong>
+                UR5 Robot – Obstacle Avoidance Controller
+            </strong>
+        </p>
+
+        <p>
+            Robotics Project | Mechanical Engineering
+        </p>
+
+        <p>
+            The University of Texas at El Paso
+        </p>
+
+        <p>
+
+            <a href="https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                GitHub Repository
+
+            </a>
+
+        </p>
+
+        <p>2026</p>
+
+    </footer>
 
 </body>
+
 </html>
+
