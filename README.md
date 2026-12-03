@@ -6,6 +6,7 @@
 **Student:** Priscila Garnica Chavira  
 **Course:** Modern Robotics  
 **University:** University of Texas at El Paso  
+**Semester:** Fall 2026
 
 ## Project Objective
 
@@ -33,7 +34,7 @@ The reason why redundancy is important is because it allows the robot to change 
 
 This is what makes it possible to avoid the obstacle while continuing to follow the desired trajectory.
 
-For the simulation, I use a simplified geometry based on the dimensions of the UR5.
+For the simulation, I use a simplified geometry based on the dimensions of the UR5 instead of using the actual CAD model.
 
 [UR5 Reference Model](https://github.com/parhamkebria/UR5)
 
@@ -49,7 +50,7 @@ $$
 
 Where:
 
-- M represents the home configuration of the robot.
+- M represents the home configuration.
 - S represents the screw axis of each joint.
 - q represents the joint angles.
 
@@ -69,10 +70,10 @@ $$
 \dot{p}=J(q)\dot{q}
 $$
 
-Since the position Jacobian is a 3 by 6 matrix, I cannot obtain its regular inverse. For that reason, I use the pseudoinverse, assuming the Jacobian has full row rank.
+Since the position Jacobian is a 3 by 6 matrix, I cannot obtain its regular inverse. For that reason, I use the pseudoinverse, assuming that the Jacobian has full row rank.
 
 $$
-J^+=J^T(JJ^T)^{-1}
+J^{+}=J^{T}(JJ^{T})^{-1}
 $$
 
 I also include a proportional gain to correct the difference between the desired and actual position of the end-effector.
@@ -84,7 +85,7 @@ $$
 With this information, I can calculate the joint velocities.
 
 $$
-\dot{q}=J^+v_c
+\dot{q}=J^{+}v_c
 $$
 
 The problem with this controller is that it does not take into consideration the position of the obstacle.
@@ -96,7 +97,7 @@ Even if the end-effector is following the desired trajectory correctly, one of t
 For the designed controller, I use the same equation as the basic controller, but I add another term using the null space of the Jacobian.
 
 $$
-\dot{q}=J^+v_c+(I-J^+J)b
+\dot{q}=J^{+}v_c+(I-J^{+}J)b
 $$
 
 The first part of the equation is responsible for following the desired trajectory, while the second part allows the robot to change its configuration to avoid the obstacle.
@@ -104,7 +105,7 @@ The first part of the equation is responsible for following the desired trajecto
 To understand why this works, we can multiply the null-space projection matrix by the Jacobian.
 
 $$
-J(I-J^+J)=J-JJ^+J=0
+J(I-J^{+}J)=J-JJ^{+}J=0
 $$
 
 This means that the second part of the equation does not directly affect the instantaneous velocity of the end-effector.
@@ -132,7 +133,7 @@ I subtract both radii from the distance to obtain the clearance.
 - A negative clearance means there is a collision.
 - A clearance equal to zero means there is contact.
 
-When one of the links gets close enough to the obstacle, I calculate a direction pointing away from the sphere.
+When one of the links gets close enough to the obstacle, I calculate a unit vector pointing away from the sphere.
 
 $$
 n_i=\frac{p_i-c}{\|p_i-c\|}
@@ -141,12 +142,14 @@ $$
 The avoidance vector is calculated using:
 
 $$
-b=\sum_{d_i<d_s}K_a(d_s-d_i)J_i^Tn_i
+b=\sum_{d_i \lt d_s} K_a(d_s-d_i)J_i^{T}n_i
 $$
 
 The avoidance gain determines the strength of the avoidance term, while the influence distance determines when the robot starts reacting to the obstacle.
 
-I then project this vector into the null space of the Jacobian.
+The Jacobian of each point is used to relate the avoidance direction to the joint velocities.
+
+I then project this vector into the null space of the position Jacobian.
 
 ## Simulation Parameters
 
@@ -167,7 +170,7 @@ To make a fair comparison between both controllers, I use the same initial confi
 The initial joint configuration in degrees is:
 
 $$
-q_0=[0,-60,90,-60,45,0]^T
+q_0=[0,-60,90,-60,45,0]^{T}
 $$
 
 The starting position of the end-effector is approximately:
@@ -176,11 +179,13 @@ $$
 A=(-0.649922,-0.167345,0.208223)
 $$
 
-The final position of the end-effector is approximately:
+The final desired position of the end-effector is approximately:
 
 $$
 B=(-0.569922,0.192655,0.228223)
 $$
+
+All Cartesian coordinates are in meters.
 
 The desired trajectory is a straight line between points A and B.
 
@@ -205,35 +210,31 @@ Something interesting about the results is that the basic controller has a small
 
 However, this does not necessarily mean that it is a better controller for this project since it collides with the obstacle.
 
-With the designed controller, there is a small increase in the tracking error, but the robot is able to maintain a positive clearance throughout all the sampled configurations.
-
-### Comparison Between Both Controllers
-
-![Controller Comparison](videos/controller_comparison.png)
-
-### Clearance and Tracking Error
-
-![Clearance and Tracking Error](videos/controller_metrics.png)
+With the designed controller, there is a small increase in the tracking error, but the robot is able to maintain a positive clearance at all the sampled configurations.
 
 ## Simulation Videos
 
-### Basic Controller vs. Designed Controller
+### Comparison Between Both Controllers
 
-In this video, we can see how both robots start with the same configuration and follow practically the same desired trajectory.
+![Controller Comparison](./comparison.png)
 
-The main difference is that the basic controller collides with the sphere, while the designed controller changes its configuration to avoid the obstacle.
+In this simulation, we can see how both robots start with the same configuration and follow practically the same desired trajectory.
 
-![Comparison](videos/comparison.png)
+The main difference is that the basic controller collides with the sphere, while the designed controller changes its configuration to move its links away from the obstacle.
 
-[Watch Comparison Video](videos/comparison.mp4)
+The end-effector continues moving from point A to point B without significantly changing its desired trajectory.
+
+[Watch Comparison Video](./videos/comparison.mp4)
 
 ### Different Viewing Angles
 
-The different viewing angles make it easier to see the motion of the robot with respect to the obstacle, as well as the desired and actual trajectories.
+![Different Viewing Angles](./designed_views.png)
 
-![Different Views](videos/designed_views.png)
+I also include different views of the simulation to make it easier to understand how the robot moves with respect to the obstacle.
 
-[Watch Different Viewing Angles](videos/designed_views.mp4)
+These views also help visualize the desired and actual trajectories of the end-effector.
+
+[Watch Different Viewing Angles](./videos/designed_views.mp4)
 
 ## Testing Different Conditions
 
@@ -273,13 +274,17 @@ However, this does not mean that the controller will be able to avoid the obstac
 
 This is where I define the dimensions of the robot, the home configuration, screw axes, transformation matrices, forward kinematics and Jacobian matrices.
 
-These calculations are based on linear algebra equations that we covered in class.
+These calculations are based on different linear algebra equations that we covered in class.
+
+[View robot.py](./robot.py)
 
 ### controller.py
 
 This file contains the equations for both the basic and designed controllers.
 
 It also contains the calculations needed to determine the distance between the links of the robot and the obstacle, as well as the avoidance direction.
+
+[View controller.py](./controller.py)
 
 ### main.py
 
@@ -289,6 +294,8 @@ This file also executes both controllers and compares the results.
 
 The different parameters can be modified to test the behavior of the robot under different conditions.
 
+[View main.py](./main.py)
+
 ### visualization.py
 
 This file uses the joint configurations obtained from the simulation to visualize the motion of the robot in three dimensions.
@@ -296,6 +303,8 @@ This file uses the joint configurations obtained from the simulation to visualiz
 It also generates the videos used to compare both controllers.
 
 Matplotlib is only used for visualization, while the mathematical calculations are done using NumPy.
+
+[View visualization.py](./visualization.py)
 
 ## How to Run the Simulation
 
@@ -333,11 +342,12 @@ One thing to take into consideration is that if the obstacle is placed directly 
 
 This is because the main task of the controller is still to follow the desired trajectory. In that situation, we would need to change the trajectory instead of only changing the configuration of the robot.
 
-Another limitation is that the simulation uses simplified robot geometry and checks for collisions at discrete time steps. Because of this, the results do not guarantee obstacle avoidance for every possible environment or a physical UR5.
+Another limitation is that the simulation uses simplified robot geometry and checks for collisions at discrete time steps.
 
-Overall, this project demonstrates how different linear algebra equations and concepts covered throughout the semester, such as forward kinematics, screw axes, Jacobians, pseudoinverse and null-space control, can be combined to solve a robotics problem.
+Because of this, the results do not guarantee obstacle avoidance for every possible environment or a physical UR5.
+
+Overall, this project demonstrates how different linear algebra equations and concepts covered throughout the semester, such as forward kinematics, screw axes, Jacobians, pseudoinverse and null-space control, can be combined to solve a trajectory tracking and obstacle avoidance problem.
 
 ## Project Homepage
 
 [View Project Homepage](https://priscilagarnicachavira-art.github.io/UR5-Obstacle-Avoidance/)
-
