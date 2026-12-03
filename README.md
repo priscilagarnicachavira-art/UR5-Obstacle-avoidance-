@@ -21,13 +21,13 @@ The calculations were developed using linear algebra equations and numerical met
 - Develop a basic trajectory tracking controller.
 - Use the redundancy of the robot for obstacle avoidance.
 - Compare the performance of both controllers.
-- Visualize the movement of the robot.
+- Visualize the movement of the robot and its interaction with the obstacle.
 
 ## Mathematical Background
 
 ### Forward Kinematics
 
-Forward kinematics is used to calculate the position and orientation of the end-effector based on the joint angles of the robot.
+Forward kinematics is used to determine the position and orientation of the end-effector based on the joint angles of the robot.
 
 $$
 T_{06}(q)=T_{01}T_{12}T_{23}T_{34}T_{45}T_{56}
@@ -49,9 +49,9 @@ Where:
 
 - $J(q)$ is the Jacobian matrix.
 - $\dot{q}$ represents the joint velocities.
-- $\dot{x}$ represents the Cartesian velocity.
+- $\dot{x}$ represents the Cartesian velocity of the end-effector.
 
-Since the UR5 has six joints and the position task only requires three Cartesian coordinates, the remaining degrees of freedom can be used for a secondary task such as obstacle avoidance.
+Since the UR5 has six joints and the position task only requires three Cartesian coordinates, the robot has redundant degrees of freedom that can be used for a secondary task such as obstacle avoidance.
 
 ### Position Error
 
@@ -61,11 +61,17 @@ $$
 e=x_d-x
 $$
 
+Where:
+
+- $x_d$ is the desired position.
+- $x$ is the actual position.
+- $e$ is the position error.
+
 This error is used to correct the movement of the robot as it follows the desired trajectory.
 
 ### Basic Controller
 
-The basic controller uses the pseudoinverse of the Jacobian to calculate the joint velocities.
+The basic controller uses the pseudoinverse of the Jacobian to calculate the joint velocities required to follow the desired trajectory.
 
 $$
 \dot{q}=J^{+}(q)v
@@ -84,7 +90,9 @@ Where:
 - $e$ is the position error.
 - $\dot{x}_d$ is the desired Cartesian velocity.
 
-This controller focuses on following the desired trajectory without considering the obstacle. Because of this, the robot may collide with the obstacle even if the end-effector is following the desired trajectory.
+This controller focuses on following the desired trajectory without considering the obstacle.
+
+Because of this, the robot may collide with the obstacle even when the end-effector is following the desired trajectory correctly.
 
 ### Designed Obstacle Avoidance Controller
 
@@ -104,6 +112,8 @@ The null-space projection allows the robot to use its redundant degrees of freed
 
 For this project, the secondary task focuses on increasing the distance between the robot links and the spherical obstacle.
 
+Instead of only considering the position of the end-effector, the controller also considers the configuration of the robot.
+
 ### Joint Position Update
 
 After calculating the joint velocities, the joint positions are updated using numerical integration.
@@ -120,6 +130,24 @@ Where:
 
 This calculation is repeated throughout the simulation to update the configuration of the robot.
 
+## Development Environment
+
+This project was developed and tested using Ubuntu through Windows Subsystem for Linux (WSL2).
+
+The main tools used during development were:
+
+- Windows Subsystem for Linux (WSL2).
+- Ubuntu.
+- Python 3.
+- NumPy.
+- Matplotlib.
+- FFmpeg.
+- Visual Studio Code.
+
+NumPy was used for matrix operations, linear algebra, and numerical calculations. Matplotlib was used to generate plots, visualizations, and animations.
+
+The robot kinematics and controllers were developed without using a specialized robotics toolbox.
+
 ## Project Files
 
 | File | Description |
@@ -135,178 +163,208 @@ This calculation is repeated throughout the simulation to update the configurati
 | `index.html` | Project homepage. |
 | `README.md` | Project documentation and execution instructions. |
 
-The Python files contain comments explaining the equations, calculations, and purpose of the different sections of the code.
+The Python files include comments explaining the different sections of the code, the calculations performed, and the purpose of the equations used.
 
 ## Installation and How to Run the Project
 
-The following instructions explain how to download and run the project on a computer that does not have Python or the required libraries installed.
+The following instructions assume that the user is starting with a new Windows computer that does not have Ubuntu, Python, or any of the required libraries installed.
 
-This project was developed using Python on Ubuntu through Windows Subsystem for Linux (WSL). However, WSL is not required to run the project.
+Since the project was developed using Ubuntu through WSL2, the following steps are recommended to reproduce the same development environment.
 
-The project does not require MATLAB, ROS, ROS2, or a specialized robotics toolbox.
+The project may also run directly on other operating systems because it uses Python and numerical libraries, but those environments have not been tested.
 
-### Step 1: Install Python
+### Step 1: Install Windows Subsystem for Linux (WSL2)
 
-For Windows or macOS, download Python from:
+Open Windows PowerShell as an administrator.
 
-https://www.python.org/downloads/
+Run the following command:
 
-Python 3.12 is recommended.
-
-If using Windows, select the "Add Python to PATH" option during installation if available.
-
-After installing Python, open Command Prompt on Windows and type:
-
-```bash
-python --version
+```powershell
+wsl --install -d Ubuntu
 ```
 
-For macOS, open Terminal and type:
+This installs Windows Subsystem for Linux and Ubuntu.
 
-```bash
-python3 --version
+Restart the computer if Windows requests it.
+
+After restarting, open Ubuntu from the Windows Start menu.
+
+Ubuntu may ask the user to create a username and password during the first installation.
+
+To verify that Ubuntu is using WSL2, open PowerShell and run:
+
+```powershell
+wsl -l -v
 ```
 
-If using Ubuntu, open the terminal and run:
+Ubuntu should appear in the list with version 2.
+
+If the user already has Ubuntu installed directly on their computer, this step can be skipped.
+
+### Step 2: Update Ubuntu
+
+Open the Ubuntu terminal and run:
 
 ```bash
 sudo apt update
-sudo apt install python3 python3-pip python3-venv
 ```
 
-Verify the installation:
+This updates the package information used by Ubuntu.
+
+### Step 3: Install Python and the Required Tools
+
+Inside the Ubuntu terminal, run:
+
+```bash
+sudo apt install python3 python3-pip python3-venv git
+```
+
+These packages install Python, the Python package installer, virtual environment support, and Git.
+
+To verify that Python was installed correctly, run:
 
 ```bash
 python3 --version
 ```
 
-### Step 2: Download the Project
-
-Open this GitHub repository:
-
-https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-
-
-1. Click on the green "Code" button.
-2. Select "Download ZIP".
-3. Extract the downloaded ZIP file.
-4. Open the extracted project folder.
-
-Git is not required when downloading the project as a ZIP file.
-
-### Step 3: Open the Terminal
-
-Open a terminal inside the extracted project folder.
-
-For Windows, open the project folder in File Explorer, type `cmd` in the address bar, and press Enter.
-
-For Ubuntu or macOS, open the terminal and use the `cd` command to navigate to the extracted project folder.
-
-Make sure the terminal is located inside the folder containing the Python files and `requirements.txt`.
-
-### Step 4: Create a Virtual Environment (Recommended)
-
-A virtual environment was not used during the development of this project. However, creating one is recommended for new users to avoid conflicts with other Python libraries and provide a clean installation.
-
-For Windows:
+To verify that Git was installed correctly, run:
 
 ```bash
-python -m venv venv
+git --version
 ```
 
-For Ubuntu or macOS:
+### Step 4: Download the Project
+
+Inside the Ubuntu terminal, run:
+
+```bash
+git clone https://github.com/priscilagarnicachavira-art/UR5-Obstacle-avoidance-.git
+```
+
+Once the repository has been downloaded, enter the project folder:
+
+```bash
+cd UR5-Obstacle-avoidance-
+```
+
+To verify that the project files are available, run:
+
+```bash
+ls
+```
+
+The terminal should display the Python files, requirements.txt, README.md, and the other project files.
+
+### Step 5: Create a Virtual Environment (Recommended)
+
+A virtual environment was not used during the development of this project. However, creating one is recommended for new users to avoid dependency conflicts and provide a clean installation.
+
+To create a virtual environment, run:
 
 ```bash
 python3 -m venv venv
 ```
 
-Activate the virtual environment.
-
-For Windows Command Prompt:
-
-```bash
-venv\Scripts\activate.bat
-```
-
-For Ubuntu or macOS:
+To activate the virtual environment, run:
 
 ```bash
 source venv/bin/activate
 ```
 
-Once activated, `(venv)` should appear at the beginning of the terminal.
+Once the environment is activated, `(venv)` should appear at the beginning of the terminal.
 
-### Step 5: Install the Required Libraries
+This step keeps the libraries required for the project separate from the libraries installed on the rest of the system.
 
-Install the required Python libraries using:
+### Step 6: Install the Required Python Libraries
+
+With the virtual environment activated, run:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-The main libraries used in this project are:
+This installs the libraries listed in the requirements.txt file.
 
-- NumPy: Used for matrix operations, linear algebra, and numerical calculations.
+The main libraries required for this project are:
+
+- NumPy: Used for linear algebra, matrix operations, and numerical calculations.
 - Matplotlib: Used for plotting, visualization, and animation.
 
-If running the project without a virtual environment, use `python3` instead of `python` on Ubuntu or macOS.
-
-### Step 6: Run the Main Simulation
-
-Once the required libraries are installed, run:
+To verify that the libraries were installed correctly, run:
 
 ```bash
-python main.py
+python -c "import numpy; import matplotlib; print('Libraries installed correctly')"
 ```
 
-If using Ubuntu or macOS without a virtual environment, run:
+The project does not require MATLAB, ROS, ROS2, or a specialized robotics toolbox.
 
-```bash
-python3 main.py
-```
+### Step 7: Install FFmpeg
 
-The program runs both controllers and allows the user to compare their performance using the same desired trajectory and obstacle position.
+FFmpeg is used to generate the simulation videos in MP4 format.
 
-### Step 7: Install FFmpeg (Optional)
-
-FFmpeg is used to generate MP4 simulation videos.
-
-This step is not required if the user only wants to run the main simulation or watch the videos already included in the repository.
-
-For Ubuntu:
+Inside the Ubuntu terminal, run:
 
 ```bash
 sudo apt install ffmpeg
 ```
 
-For Windows, open Command Prompt and run the following command if Windows Package Manager is available:
-
-```bash
-winget install --id Gyan.FFmpeg -e
-```
-
-For macOS, if Homebrew is installed:
-
-```bash
-brew install ffmpeg
-```
-
-Homebrew can be downloaded from:
-
-https://brew.sh/
-
-FFmpeg can also be downloaded from:
-
-https://ffmpeg.org/download.html
-
-Verify the installation by running:
+To verify that FFmpeg was installed correctly, run:
 
 ```bash
 ffmpeg -version
 ```
 
-If the command is not recognized, restart the terminal and make sure FFmpeg is added to the system PATH.
+This step is required for generating new MP4 videos. It can be skipped if the user only wants to run the numerical simulation or watch the videos already included in the repository.
 
-### Step 8: Run the Visualization
+### Step 8: Install Graphical Display Support
+
+Matplotlib uses a graphical interface to display the simulation figures.
+
+For Ubuntu, Tkinter support can be installed using:
+
+```bash
+sudo apt install python3-tk
+```
+
+For Windows users running Ubuntu through WSL2, graphical application support is also needed if the user wants to display interactive figures.
+
+On supported Windows installations, WSLg provides this functionality.
+
+If graphical applications are not working, open Windows PowerShell and run:
+
+```powershell
+wsl --update
+```
+
+Restart WSL if necessary:
+
+```powershell
+wsl --shutdown
+```
+
+Then open Ubuntu again, navigate to the project folder, and reactivate the virtual environment.
+
+### Step 9: Run the Main Simulation
+
+Make sure the terminal is located inside the project folder.
+
+Run the following command:
+
+```bash
+python main.py
+```
+
+If running the project without a virtual environment, use:
+
+```bash
+python3 main.py
+```
+
+The program runs the basic controller and the designed controller using the same desired trajectory and obstacle position.
+
+This allows the user to compare the performance of both controllers and analyze the obstacle avoidance behavior.
+
+### Step 10: Run the Robot Visualization
 
 To generate the robot visualization, run:
 
@@ -314,21 +372,63 @@ To generate the robot visualization, run:
 python visualization.py
 ```
 
-If using Ubuntu or macOS without a virtual environment:
+If running without a virtual environment, use:
 
 ```bash
 python3 visualization.py
 ```
 
-The visualization shows the movement of the UR5 robot and its position with respect to the spherical obstacle.
+The visualization shows the movement of the UR5 robot, the spherical obstacle, and the performance of both controllers.
 
-### Step 9: Modify the Obstacle Position
+The simulation videos already included in the repository can also be accessed through the videos folder.
 
-The obstacle position and other simulation parameters can be modified inside the `main.py` file.
+### Step 11: Modify the Obstacle Position
 
-This allows the user to test different obstacle positions and analyze how the designed controller responds under different conditions.
+The obstacle position and other simulation parameters can be modified inside the main.py file.
 
-After modifying the parameters, save the file and run the simulation again.
+The user can open the file using a text editor or Visual Studio Code.
+
+Changing the obstacle position allows the user to evaluate the performance of the designed controller under different conditions.
+
+After modifying the parameters, save the file and run the simulation again:
+
+```bash
+python main.py
+```
+
+The visualization can also be generated again:
+
+```bash
+python visualization.py
+```
+
+### Step 12: Run the Project Again in the Future
+
+If Ubuntu has been closed, there is no need to repeat the installation process.
+
+Open Ubuntu and navigate to the project folder:
+
+```bash
+cd ~/UR5-Obstacle-avoidance-
+```
+
+Activate the virtual environment:
+
+```bash
+source venv/bin/activate
+```
+
+Run the simulation:
+
+```bash
+python main.py
+```
+
+To run the visualization:
+
+```bash
+python visualization.py
+```
 
 ## Simulation Results
 
@@ -340,13 +440,13 @@ The basic controller follows the desired trajectory without considering the obst
 
 The designed controller introduces a secondary task that allows the robot to modify its configuration while following the desired trajectory.
 
-This comparison helps demonstrate the importance of considering the entire robot configuration instead of only controlling the position of the end-effector.
+This comparison demonstrates the importance of considering the entire robot configuration instead of only controlling the position of the end-effector.
 
 ### Designed Controller – Different Views
 
 ![Designed Controller Views](designed_views.png)
 
-Different views of the robot are included to better understand its movement and position with respect to the obstacle.
+Different views of the robot are included to better understand its movement and position with respect to the spherical obstacle.
 
 These views also help visualize the clearance between the robot links and the obstacle.
 
@@ -356,49 +456,97 @@ These views also help visualize the clearance between the robot links and the ob
 
 [Watch or download the comparison video](videos/comparison.mp4)
 
+This video shows the difference between the basic controller and the designed obstacle avoidance controller.
+
 ### Designed Controller – Different Views
 
 [Watch or download the designed controller video](videos/designed_views.mp4)
 
+This video shows the movement of the robot from different perspectives to better understand the obstacle avoidance behavior.
+
 ## Project Homepage
 
-The project homepage includes the project description, images, simulation videos, and access to the source code.
+The project homepage includes the project description, mathematical background, images, simulation videos, and access to the source code.
 
 [Open Project Homepage](https://priscilagarnicachavira-art.github.io/UR5-Obstacle-avoidance-/)
 
 ## Troubleshooting
 
-### Python is not recognized
+### Ubuntu is not opening
 
-Make sure Python is installed and added to the system PATH. Restart the terminal after installation.
+Verify that WSL is installed by running the following command in Windows PowerShell:
+
+```powershell
+wsl -l -v
+```
+
+If necessary, update WSL:
+
+```powershell
+wsl --update
+```
+
+### Python is not installed
+
+Run the following command inside Ubuntu:
+
+```bash
+sudo apt install python3 python3-pip python3-venv
+```
 
 ### NumPy or Matplotlib is not found
 
-Make sure the required libraries are installed:
+Activate the virtual environment:
+
+```bash
+source venv/bin/activate
+```
+
+Install the required libraries again:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-If using a virtual environment, make sure it is activated.
-
-On Ubuntu, if the system does not allow libraries to be installed directly, follow Step 4 to create a virtual environment.
-
 ### Python cannot find a project file
 
-Make sure the terminal is located inside the extracted project folder.
+Make sure the terminal is located inside the project folder.
 
-### The videos cannot be generated
+To check the current location, run:
 
-Make sure FFmpeg is installed correctly:
+```bash
+pwd
+```
+
+To display the files inside the folder, run:
+
+```bash
+ls
+```
+
+### FFmpeg is not found
+
+Install FFmpeg using:
+
+```bash
+sudo apt install ffmpeg
+```
+
+Verify the installation:
 
 ```bash
 ffmpeg -version
 ```
 
-### No graphical display is available
+### The simulation figures are not displaying
 
-Run the project on a computer with a graphical desktop environment. If using WSL, make sure graphical applications are supported.
+Make sure graphical applications are supported by the WSL installation.
+
+Install Tkinter support if necessary:
+
+```bash
+sudo apt install python3-tk
+```
 
 ## Conclusion
 
@@ -410,4 +558,5 @@ The designed controller uses the redundancy of the robot to introduce a secondar
 
 This project helped me better understand how forward kinematics, the Jacobian matrix, the pseudoinverse, and null-space projection can be combined to control a robotic manipulator and perform more than one task.
 
-It also allowed me to apply the concepts learned in class to a simulation and evaluate the performance of the controller under different conditions.
+It also allowed me to apply the concepts learned in class to a simulation and evaluate the performance of the controller under different obstacle positions.
+
