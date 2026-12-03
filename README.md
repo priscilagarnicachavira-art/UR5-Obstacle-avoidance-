@@ -140,7 +140,7 @@ The remaining columns are calculated by transforming their screw axes using the 
 
 $$
 J_{s,i}(q)=
-\operatorname{Ad}_{e^{[S_1]q_1}\cdots e^{[S_{i-1}]q_{i-1}}}S_i
+\mathrm{Ad}_{e^{[S_1]q_1}\cdots e^{[S_{i-1}]q_{i-1}}}S_i
 $$
 
 I used this formulation to calculate the space Jacobian of the UR5 robot.
